@@ -13,6 +13,7 @@ This repo is the setup that came out of that:
 | [`llm_kompat.py`](llm_kompat.py) | Drop-in shim. Code written for Ollama's `/api/chat` keeps working against llama-server, including images, JSON schema and thinking levels. |
 | [`scripts/pause-watcher.ps1`](scripts/pause-watcher.ps1) | Pauses a background agent while you use another model, then resumes it automatically. |
 | [`scripts/bench.ps1`](scripts/bench.ps1) | Compares Ollama and llama-server on the same prompt and context. |
+| [`MODELS.md`](MODELS.md) | Log of every model tuned on this machine: settings and measured speed. |
 
 Windows / PowerShell, because that is what it runs on. The ideas carry over to Linux unchanged.
 
