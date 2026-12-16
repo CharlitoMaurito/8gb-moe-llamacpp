@@ -18,7 +18,7 @@ param(
     [int] $Runs = 3
 )
 $para = 'Fishing for carp on large rivers needs some planning: rod length, line strength, reel size, bait and the spot all matter, and beginners often get these choices wrong. '
-$prompt = ($para * 40) + "`n`nBased on the text above, write a detailed ~300-word guide for beginner anglers."
+$prompt = ($para * 100) + "`n`nBased on the text above, write a detailed ~300-word guide for beginner anglers."
 $messages = @(@{ role = 'user'; content = $prompt })
 
 for ($i = 1; $i -le $Runs; $i++) {

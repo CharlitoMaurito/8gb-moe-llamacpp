@@ -2,7 +2,7 @@
 
 **Run a 35B MoE model (Qwen4 35B-A3B) at ~35 tok/s with 64k context on an 8 GB laptop GPU, without quality loss, and share it between several local apps.**
 
-On an RTX 4060 Laptop (8 GB VRAM) with 32 GB RAM, Ollama gave **8–13 tok/s** at 64k context. Running the **same GGUF file** with llama.cpp's `--fit` gave **34–35 tok/s**. The weights, quantization and KV cache are identical. The only difference is how the model is split between the GPU and the CPU.
+On an RTX 4060 Laptop (8 GB VRAM) with 32 GB RAM, Ollama gave **~19 tok/s** at 64k context. Running the **same GGUF file** with llama.cpp's `--fit` gave **~35 tok/s**, about 1.85× faster. The weights, quantization and KV cache are identical. The only difference is how the model is split between the GPU and the CPU: Ollama put only 3.5 GB of the model on the GPU.
 
 This repo is the setup that came out of that:
 
@@ -19,16 +19,20 @@ Windows / PowerShell, because that is what it runs on. The ideas carry over to L
 ## Results
 
 Machine: RTX 4060 Laptop 8 GB, i9-12900H, 32 GB DDR5, Windows 11.
-Model: Qwen4 35B-A3B Q4_K_M (33.6 GB GGUF + 0.84 GB vision projector), 65,536 context, 3,580-token prompt, 300 generated tokens, thinking off.
+Model: Qwen4 35B-A3B Q4_K_M (33.6 GB GGUF + 0.84 GB vision projector), 65,536 context, 3,445-token prompt, 300 generated tokens, thinking off. Idle machine (background agents paused), measured with `scripts/bench.ps1`; the first, model-loading run is left out.
 
 | Setup | Generation | Prompt processing |
 |---|---|---|
-| Ollama (default) | 8–13 tok/s | 122 tok/s (cold) |
-| llama.cpp `--fit on` | **34–35 tok/s** | 236–406 tok/s |
+| Ollama (default, `num_ctx` 65536) | 18.5–19.0 tok/s | 368 tok/s |
+| llama.cpp `--fit on` | **34.4–35.2 tok/s** | 372–391 tok/s |
 | llama.cpp `-ngl 99 --n-cpu-moe 40` (all experts on CPU) | 25–26 tok/s | 287–354 tok/s |
 | llama.cpp `-ngl 99` (everything "on GPU") | 6.5 tok/s, then CUDA error | – |
 
+The last two rows come from an earlier session with background apps running.
+
 Notes:
+
+- **Measure on an idle machine.** With a few background apps running (agents, a second idle copy of the model in another server), Ollama dropped to 8–13 tok/s and llama.cpp to 29–35 tok/s.
 
 - **`-ngl 99` alone is a trap on Windows.** The driver silently spills into shared system memory, so it gets very slow and then crashes. Let `--fit on` decide, or set `--n-cpu-moe` yourself.
 - **MTP / speculative drafting made things worse on 8 GB.** The draft layer pushed the main model out of VRAM. Measure it before enabling it.
