@@ -1,0 +1,6 @@
+models.ini
+*.log
+*.log.out
+*.flag
+__pycache__/
+*.gguf
